@@ -1,0 +1,7 @@
+.direnv
+build
+
+# Puzzle inputs: Advent of Code asks that these are not republished.
+# Put example inputs in examples/ (tracked) instead.
+input/*
+!input/.gitkeep
