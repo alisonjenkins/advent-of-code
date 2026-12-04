@@ -1,0 +1,25 @@
+default:
+    @just --list
+
+# Run all tests. -Wno-maybe-uninitialized hides a gfortran false positive on
+# `intent(out)` allocatable arguments.
+test:
+    fpm test --flag "-Wno-maybe-uninitialized"
+
+# Scaffold a day: just new 3
+new day:
+    ./scripts/new-day.sh {{ day }}
+
+# Run a day (release build) on input/dayNN.txt, or on a file you pass:
+# just run 3   |   just run 3 examples/day03.txt
+run day *args:
+    fpm run --profile release "day$(printf '%02d' {{ day }})" -- {{ args }}
+
+# Format the Fortran sources
+fmt:
+    fprettify --recursive --indent 2 src app test
+
+# Benchmark a day (release build) on its input
+bench day:
+    fpm build --profile release
+    hyperfine --warmup 3 "fpm run --profile release day$(printf '%02d' {{ day }})"
